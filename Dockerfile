@@ -1,20 +1,17 @@
-FROM node:22-slim
+FROM node:lts-buster
 
-ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update && \
+  apt-get install -y \
+  ffmpeg \
+  imagemagick \
+  webp && \
+  apt-get upgrade -y && \
+  rm -rf /var/lib/apt/lists/*
 
-RUN apt-get update && apt-get install -y \
-    curl \
-    ffmpeg \
-    git \
-    && rm -rf /var/lib/apt/lists/*
+COPY package.json .
 
-WORKDIR /app
-
-COPY package*.json ./
-RUN npm install --legacy-peer-deps
+RUN npm install
 
 COPY . .
 
-RUN mkdir -p /app/data /app/session
-
-CMD ["node", "index.js"]
+CMD ["node", "."]
