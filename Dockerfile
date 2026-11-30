@@ -1,13 +1,12 @@
 FROM node:22-slim
 
-# Zaroori system packages (curl, ffmpeg, libvips, build tools)
+# Apt ko non-interactive mode mein rakhein taake build hang na ho
+ENV DEBIAN_FRONTEND=noninteractive
+
+# Sirf zaroori packages install karein (curl aur ffmpeg)
 RUN apt-get update && apt-get install -y \
     curl \
     ffmpeg \
-    libvips-dev \
-    python3 \
-    make \
-    g++ \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
