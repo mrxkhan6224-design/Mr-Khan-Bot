@@ -36,19 +36,32 @@ async function vvsendCommand(sock, chatId, message) {
 
         const targetJid = targetNumber + '@s.whatsapp.net';
 
-        // ✅ FIX: Direct audioMessage with viewOnce: true
-        // Kuch Baileys versions mein ye direct flag kaam karta hai
+        // 🔥 NEW: "Recording..." indicator bhejein (Real feel ke liye)
+        try {
+            await sock.sendPresenceUpdate('recording', targetJid);
+            // Thora wait karein taake recording ka effect dikhe (1.5 seconds)
+            await new Promise(r => setTimeout(r, 1500)); 
+        } catch (e) {
+            console.log('Presence update failed:', e.message);
+        }
+
+        // ✅ View-Once Voice Note bhejein
         await sock.sendMessage(targetJid, {
             audio: buffer,
             mimetype: 'audio/ogg; codecs=opus',
             ptt: true,
-            viewOnce: true // Ye flag view-once banane ki koshish karega
+            viewOnce: true
         });
+
+        // 🔥 NEW: Status wapas normal karein (recording band)
+        try {
+            await sock.sendPresenceUpdate('paused', targetJid);
+        } catch (e) {}
 
         try { await sock.sendMessage(chatId, { react: { text: '✅', key: message.key } }); } catch(e){}
 
         await sock.sendMessage(chatId, {
-            text: `✅ *View-Once Voice* try kiya gaya!\n📞 *To:* ${targetNumber}`
+            text: `✅ *View-Once Voice* sent with recording effect!\n📞 *To:* ${targetNumber}`
         }, { quoted: message });
 
         console.log(`✅ View-Once Voice attempted to ${targetNumber}`);
