@@ -96,6 +96,7 @@ async function helpCommand(sock, chatId, message) {
 ║ ➤ .blur <image>
 ║ ➤ .simage <reply to sticker>
 ║ ➤ .sticker <reply to image>
+║ ➤ .ssticker <video to sound sticker>
 ║ ➤ .removebg
 ║ ➤ .remini
 ║ ➤ .crop <reply to image>
