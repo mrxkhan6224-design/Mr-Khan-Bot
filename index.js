@@ -75,8 +75,9 @@ setInterval(() => {
     }
 }, 30_000)
 
-let phoneNumber = "923325451427"
-let owner = JSON.parse(fs.readFileSync('./data/owner.json'))
+// ✅ FIX: Ab phoneNumber aur owner settings.js se aayega
+let phoneNumber = String(settings.ownerNumber).replace(/[^0-9]/g, '');
+let owner = settings.ownerNumber;
 
 global.botname = "𝗠𝗥. 𝗞𝗛𝗔𝗡-𝗕𝗢𝗧 😈☠️"
 global.themeemoji = "•"
