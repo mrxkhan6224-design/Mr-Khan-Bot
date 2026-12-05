@@ -106,7 +106,7 @@ async function songCommand(sock, chatId, message) {
       return;
     }
 
-    const caption = `🎵 Downloading: *${video.title || 'YouTube Audio'}*\n⏱ Duration: ${video.timestamp || '—'}`;
+    const caption = `🎵 Downloading [■■□□□] 40%: *${video.title || 'YouTube Audio'}*\n⏱ Duration: ${video.timestamp || '—'}`;
     if (video.thumbnail && /^https?:\/\//i.test(video.thumbnail)) {
       await sock.sendMessage(chatId, { image: { url: video.thumbnail }, caption }, { quoted: message });
     } else {
