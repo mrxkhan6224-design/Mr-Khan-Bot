@@ -65,5 +65,3 @@ async function sudoCommand(sock, chatId, message) {
 }
 
 module.exports = sudoCommand;
-
-
