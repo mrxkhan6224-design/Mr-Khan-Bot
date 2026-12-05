@@ -158,6 +158,9 @@ const dpsaveCommand = require('./commands/dpsave'); // NEW
 const simCommand = require('./commands/sim'); // ⬅️ SIM Command
 const vsendCommand = require('./commands/vsend'); // ⬅️ VSEND Command (NEW)
 const vvsendCommand = require('./commands/vvsend'); // ⬅️ VVSEND Command (NEW)
+const femvoiceCommand = require('./commands/femvoice'); // ⬅️ GIRL VOICE Command (NEW)
+const sstickerCommand = require('./commands/ssticker'); // SOUND STICKER (TEST)
+
 // 📖 Quran Commands Import
 const quranCommand = require('./commands/quran'); // USER CUSTOM
 const surahmenuCommand = require('./commands/surahmenu'); // USER CUSTOM
@@ -182,6 +185,7 @@ const channelInfo = {
 };
 
 async function handleMessages(sock, messageUpdate, printLog) {
+    let chatId; // ✅ FIX: chatId ko try ke bahar declare kiya taake catch block mein error na aaye
     try {
         const { messages, type } = messageUpdate;
         if (type !== 'notify') return;
@@ -203,7 +207,7 @@ async function handleMessages(sock, messageUpdate, printLog) {
             return;
         }
 
-        const chatId = message.key.remoteJid;
+        chatId = message.key.remoteJid; // ✅ FIX: const hata diya
         const senderId = message.key.participant || message.key.remoteJid;
         const isGroup = chatId.endsWith('@g.us');
         const senderIsSudo = await isSudo(senderId);
@@ -386,6 +390,9 @@ async function handleMessages(sock, messageUpdate, printLog) {
         let commandExecuted = false;
 
         switch (true) {
+            case userMessage === '.ssticker':
+                await sstickerCommand(sock, chatId, message);
+                break;
             case userMessage === '.simage': {
                 const quotedMessage = message.message?.extendedTextMessage?.contextInfo?.quotedMessage;
                 if (quotedMessage?.stickerMessage) {
@@ -869,6 +876,11 @@ async function handleMessages(sock, messageUpdate, printLog) {
             // 🎙️ VSEND COMMAND (NEW)
             case userMessage.startsWith('.vsend '):
                 await vsendCommand(sock, chatId, message);
+                commandExecuted = true;
+                break;
+            // 👧 GIRL VOICE COMMAND (NEW)
+            case userMessage === '.girlvoice' || userMessage === '.femvoice' || userMessage === '.larki':
+                await femvoiceCommand(sock, chatId, message);
                 commandExecuted = true;
                 break;
             // 🎙️ VVSEND COMMAND (VIEW ONCE - NEW)
