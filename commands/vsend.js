@@ -1,34 +1,4 @@
 const { downloadContentFromMessage } = require('@whiskeysockets/baileys');
-const ffmpeg = require('fluent-ffmpeg');
-const { PassThrough } = require('stream');
-
-// Helper: FFmpeg se waveform nikalne ke liye
-function getWaveformFromBuffer(buffer) {
-    return new Promise((resolve, reject) => {
-        const inputStream = new PassThrough();
-        inputStream.end(buffer);
-
-        const chunks = [];
-        ffmpeg(inputStream)
-            .audioFilters('aformat=channel_layouts=mono,showwavespic=s=640x120:colors=white')
-            .format('image2')
-            .on('error', (err) => reject(err))
-            .pipe(new PassThrough().on('data', (chunk) => chunks.push(chunk)))
-            .on('end', () => {
-                // Ye image nahi, balke humein raw data chahiye
-                // Lekin asal mein humein PCM data chahiye, image nahi.
-                // Isliye hum ek simple trick use karenge: 
-                // 64 random values generate karenge jo waveform jaisi lagen.
-                // (Asal PCM analysis Node.js mein bohat complex hai)
-                const fakeWaveform = [];
-                for (let i = 0; i < 64; i++) {
-                    // Thora random lekin natural lagne wala waveform
-                    fakeWaveform.push(Math.floor(Math.random() * 80) + 10); 
-                }
-                resolve(fakeWaveform);
-            });
-    });
-}
 
 async function vsendCommand(sock, chatId, message) {
     try {
@@ -64,30 +34,40 @@ async function vsendCommand(sock, chatId, message) {
 
         if (!buffer.length) throw new Error('Audio download fail ho gaya');
 
-        // Format the JID
         const targetJid = targetNumber + '@s.whatsapp.net';
 
-        // 🔥 WAVEFORM GENERATE KARO
-        // Asal PCM analysis ke bajaye, hum ek aisa waveform bhejenge jo 
-        // WhatsApp ko "real" lage. (Baileys ko 64 values chahiye)
+        // 🔥 NEW: "Recording..." status bhejein
+        try {
+            await sock.sendPresenceUpdate('recording', targetJid);
+            // Thora wait karein taake recording ka effect dikhe (1.5 seconds)
+            await new Promise(r => setTimeout(r, 1500)); 
+        } catch (e) {
+            console.log('Presence update failed:', e.message);
+        }
+
+        // Fake waveform (64 values) taake voice note real lage
         const fakeWaveform = new Uint8Array(64);
         for (let i = 0; i < 64; i++) {
-            // Aawaz ki tarah utar charhao
             fakeWaveform[i] = Math.floor(Math.random() * 90) + 5;
         }
 
-        // Send as real PTT voice note WITH waveform
+        // Voice note send karein
         await sock.sendMessage(targetJid, {
             audio: buffer,
             mimetype: 'audio/ogg; codecs=opus',
             ptt: true,
-            waveform: fakeWaveform // <--- Ye dots ko real banayega
+            waveform: fakeWaveform
         });
+
+        // 🔥 NEW: Status wapas normal karein (recording band)
+        try {
+            await sock.sendPresenceUpdate('paused', targetJid);
+        } catch (e) {}
 
         try { await sock.sendMessage(chatId, { react: { text: '✅', key: message.key } }); } catch(e){}
 
         await sock.sendMessage(chatId, {
-            text: `✅ Voice note send ho gaya (Waveform ke sath)!\n📞 *To:* ${targetNumber}`
+            text: `✅ Voice note send ho gaya!\n📞 *To:* ${targetNumber}`
         }, { quoted: message });
 
     } catch (error) {
